@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ColumnsPanel, columnLabel } from "@/components/admin/TableEditor";
+import { ReorderHandle, Reorderable } from "@/components/admin/inputs";
 import {
   cellValue,
   removeColumnData,
@@ -166,6 +167,7 @@ export function CurriculumEditor({
     r.semesters.flatMap((sem) => sem.subjects),
   );
   const gridTemplate = [
+    "1.375rem",
     ...columns.map((c) => BUILTIN_WIDTH[c.id] ?? "minmax(120px, 1fr)"),
     "32px",
   ].join(" ");
@@ -278,6 +280,7 @@ export function CurriculumEditor({
                       className="mb-1 grid gap-2 px-1"
                       style={{ gridTemplateColumns: gridTemplate }}
                     >
+                      <span />
                       {columns.map((c) => (
                         <span
                           key={c.id}
@@ -289,86 +292,107 @@ export function CurriculumEditor({
                       ))}
                       <span />
                     </div>
-                    {sem.subjects.map((sub, jI) => (
-                      <div
-                        key={jI}
-                        className="grid items-center gap-2"
-                        style={{ gridTemplateColumns: gridTemplate }}
-                      >
-                        {columns.map((c) => {
-                          if (c.id === "credits")
-                            return (
-                              <input
-                                key={c.id}
-                                type="number"
-                                className="admin-input text-sm"
-                                value={sub.credits ?? ""}
-                                min={0}
-                                max={8}
-                                aria-label={columnLabel(c, builtins)}
-                                onChange={(e) =>
-                                  updSubj(activeReg, sI, jI, {
-                                    credits: Number(e.target.value),
-                                  })
-                                }
-                              />
-                            );
-                          if (c.id === "type")
-                            return (
-                              <select
-                                key={c.id}
-                                className="admin-select text-sm"
-                                value={sub.type ?? ""}
-                                aria-label={columnLabel(c, builtins)}
-                                onChange={(e) =>
-                                  updSubj(activeReg, sI, jI, {
-                                    type: e.target
-                                      .value as CurriculumSubject["type"],
-                                  })
-                                }
-                              >
-                                {SUBJECT_TYPES.map((t) => (
-                                  <option key={t} value={t}>
-                                    {t}
-                                  </option>
-                                ))}
-                              </select>
-                            );
-                          return (
-                            <input
-                              key={c.id}
-                              className="admin-input text-sm"
-                              value={cellValue(sub, c.id)}
-                              placeholder={
-                                c.id === "code"
-                                  ? "CS101"
-                                  : c.id === "name"
-                                    ? "Subject name"
-                                    : undefined
-                              }
-                              aria-label={columnLabel(c, builtins)}
-                              onChange={(e) =>
-                                updSem(activeReg, sI, {
-                                  subjects: sem.subjects.map((x, idx) =>
-                                    idx === jI
-                                      ? withCell(x, c.id, e.target.value)
-                                      : x,
-                                  ),
-                                })
-                              }
+                    <Reorderable
+                      items={sem.subjects}
+                      onChange={(subjects) =>
+                        updSem(activeReg, sI, { subjects })
+                      }
+                    >
+                      {(reorder) =>
+                        sem.subjects.map((sub, jI) => (
+                          <div
+                            key={jI}
+                            className={`grid items-center gap-2 ${
+                              reorder(jI).dragging
+                                ? "is-dragging"
+                                : reorder(jI).dropTarget
+                                  ? "is-drop-target"
+                                  : ""
+                            }`}
+                            style={{ gridTemplateColumns: gridTemplate }}
+                            {...reorder(jI).targetProps}
+                          >
+                            <ReorderHandle
+                              reorder={reorder(jI)}
+                              label={`course ${jI + 1}`}
+                              compact
                             />
-                          );
-                        })}
-                        <button
-                          type="button"
-                          onClick={() => remSubj(activeReg, sI, jI)}
-                          aria-label="Remove subject"
-                          className="admin-btn admin-btn-danger admin-btn-sm px-1.5"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    ))}
+                            {columns.map((c) => {
+                              if (c.id === "credits")
+                                return (
+                                  <input
+                                    key={c.id}
+                                    type="number"
+                                    className="admin-input text-sm"
+                                    value={sub.credits ?? ""}
+                                    min={0}
+                                    max={8}
+                                    aria-label={columnLabel(c, builtins)}
+                                    onChange={(e) =>
+                                      updSubj(activeReg, sI, jI, {
+                                        credits: Number(e.target.value),
+                                      })
+                                    }
+                                  />
+                                );
+                              if (c.id === "type")
+                                return (
+                                  <select
+                                    key={c.id}
+                                    className="admin-select text-sm"
+                                    value={sub.type ?? ""}
+                                    aria-label={columnLabel(c, builtins)}
+                                    onChange={(e) =>
+                                      updSubj(activeReg, sI, jI, {
+                                        type: e.target
+                                          .value as CurriculumSubject["type"],
+                                      })
+                                    }
+                                  >
+                                    {SUBJECT_TYPES.map((t) => (
+                                      <option key={t} value={t}>
+                                        {t}
+                                      </option>
+                                    ))}
+                                  </select>
+                                );
+                              return (
+                                <input
+                                  key={c.id}
+                                  className="admin-input text-sm"
+                                  value={cellValue(sub, c.id)}
+                                  placeholder={
+                                    c.id === "code"
+                                      ? "CS101"
+                                      : c.id === "name"
+                                        ? "Subject name"
+                                        : undefined
+                                  }
+                                  aria-label={columnLabel(c, builtins)}
+                                  onChange={(e) =>
+                                    updSem(activeReg, sI, {
+                                      subjects: sem.subjects.map((x, idx) =>
+                                        idx === jI
+                                          ? withCell(x, c.id, e.target.value)
+                                          : x,
+                                      ),
+                                    })
+                                  }
+                                />
+                              );
+                            })}
+                            <button
+                              type="button"
+                              onClick={() => remSubj(activeReg, sI, jI)}
+                              aria-label="Remove subject"
+                              className="admin-btn admin-btn-danger admin-btn-sm px-1.5"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        ))
+                      }
+                    </Reorderable>
                   </div>
                 </div>
               )}

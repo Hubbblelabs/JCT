@@ -6,12 +6,16 @@ import {
   useEffect,
   useId,
   type CSSProperties,
+  type DragEvent,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  GripVertical,
   Plus,
   Trash2,
   Upload,
@@ -1244,14 +1248,208 @@ export type FieldDef = {
   max?: number;
 };
 
+// ── Reordering ───────────────────────────────────────────────────────────────
+
+/** `list` with the entry at `from` moved to `to`; unchanged when out of range. */
+export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
+  if (from === to || to < 0 || to >= list.length || from < 0) return [...list];
+  const next = [...list];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}
+
+/**
+ * What one entry of a reorderable list needs: its place, a move, and the drag
+ * wiring. The entry's element spreads `targetProps` and carries
+ * `data-reorder-item`; the grip spreads `handleProps`.
+ */
+export type ReorderControls = {
+  index: number;
+  count: number;
+  move: (to: number) => void;
+  handleProps: {
+    draggable: true;
+    onDragStart: (e: DragEvent<HTMLElement>) => void;
+    onDragEnd: () => void;
+  };
+  targetProps: {
+    "data-reorder-item": number;
+    onDragOver: (e: DragEvent<HTMLElement>) => void;
+    onDrop: (e: DragEvent<HTMLElement>) => void;
+  };
+  /** This entry is the one being dragged. */
+  dragging: boolean;
+  /** Another entry is being dragged over this one. */
+  dropTarget: boolean;
+};
+
+/**
+ * Drag-and-drop plus up/down moves for a list. Only the grip is draggable —
+ * a draggable card would turn every text selection inside its inputs into a
+ * drag. A drag that did not start in this list (a file dropped on an upload
+ * field, an entry of a nested list) is left alone.
+ */
+export function useReorder<T>(
+  items: readonly T[],
+  onChange: (next: T[]) => void,
+): (index: number) => ReorderControls {
+  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+  const move = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= items.length) return;
+    onChange(moveItem(items, from, to));
+  };
+
+  return (index) => ({
+    index,
+    count: items.length,
+    move: (to) => move(index, to),
+    handleProps: {
+      draggable: true,
+      onDragStart: (e) => {
+        e.stopPropagation();
+        e.dataTransfer.effectAllowed = "move";
+        // Firefox starts no drag without data.
+        e.dataTransfer.setData("text/plain", "");
+        const entry = e.currentTarget.closest("[data-reorder-item]");
+        if (entry) e.dataTransfer.setDragImage(entry, 16, 16);
+        setDrag({ from: index, over: index });
+      },
+      onDragEnd: () => setDrag(null),
+    },
+    targetProps: {
+      "data-reorder-item": index,
+      onDragOver: (e) => {
+        if (!drag) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        if (drag.over !== index) setDrag({ ...drag, over: index });
+      },
+      onDrop: (e) => {
+        if (!drag) return;
+        e.preventDefault();
+        e.stopPropagation();
+        move(drag.from, index);
+        setDrag(null);
+      },
+    },
+    dragging: drag?.from === index,
+    dropTarget: drag !== null && drag.over === index && drag.from !== index,
+  });
+}
+
+/** `useReorder` for a list rendered inside a loop, where a hook can't go. */
+export function Reorderable<T>({
+  items,
+  onChange,
+  children,
+}: {
+  items: readonly T[];
+  onChange: (next: T[]) => void;
+  children: (controls: (index: number) => ReorderControls) => ReactNode;
+}) {
+  const controls = useReorder(items, onChange);
+  return <>{children(controls)}</>;
+}
+
+/**
+ * Keeps focus on the moved entry: rows are keyed by position, so after a move
+ * the focused button belongs to whichever entry now sits where it was.
+ */
+function followMove(
+  e: MouseEvent<HTMLButtonElement>,
+  to: number,
+  dir: "up" | "down",
+) {
+  const list = e.currentTarget.closest("[data-reorder-item]")?.parentElement;
+  if (!list) return;
+  requestAnimationFrame(() => {
+    const entry = list.querySelector(`:scope > [data-reorder-item="${to}"]`);
+    const btn =
+      entry?.querySelector<HTMLButtonElement>(
+        `[data-move="${dir}"]:not(:disabled)`,
+      ) ??
+      entry?.querySelector<HTMLButtonElement>("[data-move]:not(:disabled)");
+    btn?.focus();
+  });
+}
+
+/** Grip + up/down buttons for one entry of a reorderable list. */
+export function ReorderHandle({
+  reorder,
+  label,
+  compact,
+}: {
+  reorder: ReorderControls;
+  /** Names the entry in the buttons' accessible names, e.g. "row 3". */
+  label: string;
+  /** Arrows only, the arrow column itself being the grip (one-line rows). */
+  compact?: boolean;
+}) {
+  const { index, count, move } = reorder;
+  const btn = (dir: "up" | "down") => {
+    const to = dir === "up" ? index - 1 : index + 1;
+    return (
+      <button
+        type="button"
+        data-move={dir}
+        className="admin-item-move-btn"
+        disabled={to < 0 || to >= count}
+        onClick={(e) => {
+          move(to);
+          followMove(e, to, dir);
+        }}
+        aria-label={`Move ${label} ${dir}`}
+        title={dir === "up" ? "Move up" : "Move down"}
+      >
+        {dir === "up" ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+      </button>
+    );
+  };
+  if (compact) {
+    return (
+      <div
+        className="admin-item-move admin-item-move--compact"
+        title="Drag to reorder"
+        {...reorder.handleProps}
+      >
+        {btn("up")}
+        {btn("down")}
+      </div>
+    );
+  }
+  return (
+    <div className="admin-item-move">
+      <span
+        className="admin-item-grip"
+        title="Drag to reorder"
+        aria-hidden="true"
+        {...reorder.handleProps}
+      >
+        <GripVertical size={14} />
+      </span>
+      {btn("up")}
+      {btn("down")}
+    </div>
+  );
+}
+
+/** Classes for an entry being dragged or dragged over. */
+const reorderState = (r?: ReorderControls) =>
+  r?.dragging ? "is-dragging" : r?.dropTarget ? "is-drop-target" : "";
+
 /**
  * One entry of a repeated list: a bordered card with its remove control in the
  * top-right corner, level with the first row of labels. The button comes after
- * the fields in the DOM so Tab reaches the fields first.
+ * the fields in the DOM so Tab reaches the fields first. With `reorder`, a
+ * gutter on the left holds a drag grip and up/down buttons.
  */
 export function ItemCard({
   onRemove,
   removeLabel = "Remove",
+  reorder,
+  reorderLabel,
   span,
   className = "",
   children,
@@ -1259,6 +1457,10 @@ export function ItemCard({
   onRemove?: () => void;
   /** Accessible name of the remove button, e.g. "Remove stat 2". */
   removeLabel?: string;
+  /** From `useReorder` — adds the move gutter. */
+  reorder?: ReorderControls;
+  /** Names the entry for the move buttons. Defaults to "item N". */
+  reorderLabel?: string;
   /** Width of the card on a parent FormGrid row. */
   span?: FieldSpan;
   className?: string;
@@ -1266,10 +1468,17 @@ export function ItemCard({
 }) {
   return (
     <div
-      className={`admin-item-card ${colClass(span)} ${className}`
+      className={`admin-item-card ${reorder ? "admin-item-card--sortable" : ""} ${reorderState(reorder)} ${colClass(span)} ${className}`
         .replace(/\s+/g, " ")
         .trim()}
+      {...reorder?.targetProps}
     >
+      {reorder && (
+        <ReorderHandle
+          reorder={reorder}
+          label={reorderLabel ?? `item ${reorder.index + 1}`}
+        />
+      )}
       {children}
       {onRemove && (
         <button
@@ -1320,6 +1529,7 @@ export function RowsEditor({
   max?: number;
 }) {
   const baseId = useId();
+  const reorder = useReorder(items, onChange);
   const atMax = max !== undefined && items.length >= max;
   const set = (i: number, key: string, val: unknown) =>
     onChange(items.map((it, j) => (j === i ? { ...it, [key]: val } : it)));
@@ -1341,6 +1551,7 @@ export function RowsEditor({
     >
       {items.length > 0 && (
         <div className="admin-rows-head" aria-hidden="true">
+          <span />
           {columns.map((c) => (
             <span key={c.key} className="truncate">
               {c.label}
@@ -1351,7 +1562,16 @@ export function RowsEditor({
       )}
       <div className="admin-rows-body">
         {items.map((item, i) => (
-          <div key={i} className="admin-rows-row">
+          <div
+            key={i}
+            className={`admin-rows-row ${reorderState(reorder(i))}`.trim()}
+            {...reorder(i).targetProps}
+          >
+            <ReorderHandle
+              reorder={reorder(i)}
+              label={`row ${i + 1}`}
+              compact
+            />
             {columns.map((c) => {
               const fieldId = `${baseId}-${i}-${c.key}`;
               if (c.type === "checkbox") {
@@ -1471,6 +1691,7 @@ export function ItemsEditor({
   layout?: "auto" | "rows" | "cards";
 }) {
   const baseId = useId();
+  const reorder = useReorder(items, onChange);
   const upd = (i: number, key: string, val: unknown) =>
     onChange(items.map((it, idx) => (idx === i ? { ...it, [key]: val } : it)));
   const rem = (i: number) => onChange(items.filter((_, idx) => idx !== i));
@@ -1521,6 +1742,7 @@ export function ItemsEditor({
           span={cardSpan}
           onRemove={() => rem(i)}
           removeLabel={`Remove item ${i + 1}`}
+          reorder={reorder(i)}
         >
           <div className="admin-form-grid admin-form-grid--tight">
             {fields.map((f) => {
@@ -1618,6 +1840,7 @@ export function LabsEditor({
   labs: LabItem[];
   onChange: (v: LabItem[]) => void;
 }) {
+  const reorder = useReorder(labs, onChange);
   const upd = (i: number, key: string, val: unknown) =>
     onChange(labs.map((l, idx) => (idx === i ? { ...l, [key]: val } : l)));
   const rem = (i: number) => onChange(labs.filter((_, idx) => idx !== i));
@@ -1631,6 +1854,8 @@ export function LabsEditor({
           key={i}
           onRemove={() => rem(i)}
           removeLabel={`Remove lab ${i + 1}`}
+          reorder={reorder(i)}
+          reorderLabel={`lab ${i + 1}`}
         >
           <FormGrid tight>
             <TextInput
@@ -1713,6 +1938,7 @@ export function Repeater<T>({
   span,
   itemSpan = "full",
 }: RepeaterProps<T>) {
+  const reorder = useReorder(items, onChange);
   const handleRemove = (i: number) => {
     const removedItem = items[i];
     if (onItemRemove) onItemRemove(removedItem);
@@ -1739,6 +1965,7 @@ export function Repeater<T>({
             span={itemSpan}
             onRemove={() => handleRemove(i)}
             removeLabel={`Remove item ${i + 1}`}
+            reorder={reorder(i)}
           >
             {renderItem(item, i, (updated) => {
               const next = [...items];
