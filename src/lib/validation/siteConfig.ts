@@ -148,6 +148,7 @@ export const SITE_CONFIG_SCHEMAS = {
   disclaimerPage: ContentPageSchema,
   privacyPolicyPage: ContentPageSchema,
   termsPage: ContentPageSchema,
+  paymentTermsPage: ContentPageSchema,
   faqPage: ContentPageSchema,
   // Per-page meta title/description, keyed by public route path.
   mainSeo: SeoPagesSchema,

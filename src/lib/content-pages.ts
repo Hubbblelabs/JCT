@@ -23,6 +23,7 @@ import {
   BookOpen,
   BookUser,
   Camera,
+  CreditCard,
   FileBarChart,
   FileSpreadsheet,
   HeartHandshake,
@@ -308,7 +309,7 @@ export const CONTENT_PAGES: ContentPageDef[] = [
   // never from the bundle.
   //
   // Registry order is footer order: Disclaimer, Privacy Policy, Terms &
-  // Conditions, FAQ. (The footer's fifth link, Blogs, points at /blogs — the
+  // Conditions, Payment & Refund Policy, FAQ. (The footer's fifth link, Blogs, points at /blogs — the
   // Blog-model listing — so it is not a content page.)
   {
     slug: "disclaimer",
@@ -347,6 +348,22 @@ export const CONTENT_PAGES: ContentPageDef[] = [
     seoTitle: `Terms & Conditions | ${MAIN_SUFFIX}`,
     seoDescription: `The terms of use, jurisdiction and copyright notice governing your use of jct.ac.in, operated by ${TRUST_NAME}.`,
     icon: ScrollText,
+  },
+  {
+    // Fee-payment terms, refund policy and contact details — the statutory
+    // page a payment gateway asks for. Separate from /terms, which covers use
+    // of the website itself.
+    slug: "payment-terms",
+    configKey: "paymentTermsPage",
+    institution: "main",
+    path: "/payment-terms",
+    label: "Payment & Refund Policy",
+    description:
+      "Online payment terms, refund policy, privacy, DND and contact details for fee payments.",
+    seoLabel: "Payment & Refund Policy",
+    seoTitle: `Online Payment Terms & Refund Policy | ${MAIN_SUFFIX}`,
+    seoDescription: `The terms, refund policy and contact details that apply to fees paid online to ${TRUST_NAME}.`,
+    icon: CreditCard,
   },
   {
     slug: "faq",

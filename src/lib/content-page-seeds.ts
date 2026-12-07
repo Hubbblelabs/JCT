@@ -1,6 +1,6 @@
 /**
  * Bootstrap copy for the footer pages (`/disclaimer`, `/privacy`, `/terms`,
- * `/faq`), written into SiteConfig by `POST /api/admin/site-config/seed`.
+ * `/payment-terms`, `/faq`), written into SiteConfig by `POST /api/admin/site-config/seed`.
  *
  * **Nothing renders from this file.** These four pages used to fall back to it
  * at render time whenever their SiteConfig key was missing or empty, which made
@@ -161,6 +161,74 @@ const TERMS: ContentPageSeed = {
   ],
 };
 
+const PAYMENT_TERMS: ContentPageSeed = {
+  hero: {
+    title: "Online Payment Terms & Refund Policy",
+    subtitle:
+      "The terms that apply when you pay fees online, and our refund policy.",
+  },
+  breadcrumb: [{ label: "Payment & Refund Policy", href: "" }],
+  intro: [
+    `This online payment system is provided by ${TRUST_NAME}. ${TRUST_NAME} may update these terms from time to time and any changes will be effective immediately on being set out here. Please ensure you are aware of the current terms. The country of domicile for ${TRUST_NAME} is India.`,
+  ],
+  blocks: [
+    {
+      type: "list",
+      title: "Terms & Conditions",
+      intro:
+        "Please read these terms carefully before using the online payment facility. Using the online payment facility on this website indicates that you accept these terms. If you do not accept these terms do not use this facility. All payments are subject to the following conditions:",
+      ordered: false,
+      items: [
+        "The details of the fees payable are specific to you and are shown when you log in with your unique password. Normally payment is required in advance (i.e. before you commence your activity).",
+        `All fees quoted are in Indian Rupees. ${TRUST_NAME} reserves the right to change the fees at any time.`,
+        `Your payment will normally reach the ${TRUST_NAME} account to which you are making a payment within two working days.`,
+        `We cannot accept liability for a payment not reaching the correct ${TRUST_NAME} account due to you quoting an incorrect account number or incorrect personal details. Neither can we accept liability if payment is refused or declined by the credit/debit card supplier for any reason.`,
+        `If the card supplier declines payment, ${TRUST_NAME} is under no obligation to bring this fact to your attention. You should check with your bank/credit/debit card supplier that payment has been deducted from your account.`,
+        `In no event will ${TRUST_NAME} be liable for any damages whatsoever arising out of the use, inability to use, or the results of use of this site, any websites linked to this site, or the materials or information contained at any or all such sites, whether based on warranty, contract, tort or any other legal theory and whether or not advised of the possibility of such damages.`,
+      ],
+    },
+    {
+      type: "text",
+      title: "Refund Policy",
+      paragraphs: [
+        `If the Customer leaves ${TRUST_NAME} before they complete their service period, there shall be no entitlement to a refund of paid service fees.`,
+        `Refunds, if applicable, at the discretion of the Management, will only be made to the debit/credit card used for the original transaction. For the avoidance of doubt nothing in this Policy shall require ${TRUST_NAME} to refund the Fees (or part thereof) unless such Fees (or part thereof) have previously been paid.`,
+      ],
+    },
+    {
+      type: "text",
+      title: "Privacy Policy",
+      paragraphs: [
+        `This Privacy Policy applies to all of the products, services and websites offered by ${TRUST_NAME}. Sometimes, we may post product specific privacy notices or Help Centre materials to explain our products in more detail. If you have any questions about this Privacy Policy, please feel free to contact us through our website or write to us at secretary@jct.ac.in.`,
+        `The information we collect and how we use it is described in our full Privacy Policy at ${SITE_DOMAIN}/privacy.`,
+      ],
+    },
+    {
+      type: "text",
+      title: "Changes to our Privacy Policy",
+      paragraphs: [
+        `${TRUST_NAME} reserves the entire right to modify/amend/remove this privacy statement anytime and without any reason. Nothing contained herein creates or is intended to create a contract/agreement between ${TRUST_NAME} and any user visiting the ${TRUST_NAME} website or providing identifying information of any kind.`,
+      ],
+    },
+    {
+      type: "text",
+      title: "DND Policy",
+      paragraphs: [
+        "If you wish to stop any further SMS/email alerts or contacts from our side, all you need to do is send an email to info@jct.ac.in with your mobile number(s) and you will be excluded from the alerts list.",
+      ],
+    },
+    {
+      type: "contact",
+      title: "Contact Details",
+      text: "JCT College of Engineering and Technology, Pichanur, Coimbatore - 641105.",
+      email: "info@jct.ac.in",
+      phone: "+91 93614 88804",
+      linkLabel: "",
+      linkHref: "",
+    },
+  ],
+};
+
 const FAQ: ContentPageSeed = {
   hero: {
     title: "Frequently Asked Questions",
@@ -267,5 +335,6 @@ export const CONTENT_PAGE_SEEDS: Record<string, ContentPageSeed> = {
   disclaimer: DISCLAIMER,
   privacy: PRIVACY,
   terms: TERMS,
+  "payment-terms": PAYMENT_TERMS,
   faq: FAQ,
 };

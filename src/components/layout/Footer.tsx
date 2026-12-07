@@ -23,7 +23,7 @@ type FooterConfig = {
 
 // Fixed footer chrome — not part of the editable Footer CMS.
 // Site-root routes, not per-institution ones: the footer renders on every site
-// and every one of these pages is institution-agnostic. The first four are
+// and every one of these pages is institution-agnostic. All but "Blogs" are
 // block-based content pages (see `src/lib/content-pages.ts`, edited under
 // Global CMS → Pages); "Blogs" points at the Blog-model listing at /blogs.
 // It used to point at /events, which meant the footer's only blog link led to
@@ -32,6 +32,7 @@ const LEGAL_LINKS = [
   { name: "Disclaimer", href: "/disclaimer" },
   { name: "Privacy Policy", href: "/privacy" },
   { name: "Terms and Conditions", href: "/terms" },
+  { name: "Payment & Refund Policy", href: "/payment-terms" },
   { name: "Blogs", href: "/blogs" },
   { name: "FAQ", href: "/faq" },
 ];
