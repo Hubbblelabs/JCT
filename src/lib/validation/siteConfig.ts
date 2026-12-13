@@ -150,6 +150,7 @@ export const SITE_CONFIG_SCHEMAS = {
   termsPage: ContentPageSchema,
   paymentTermsPage: ContentPageSchema,
   faqPage: ContentPageSchema,
+  careersPage: ContentPageSchema,
   // Per-page meta title/description, keyed by public route path.
   mainSeo: SeoPagesSchema,
   engineeringSeo: SeoPagesSchema,

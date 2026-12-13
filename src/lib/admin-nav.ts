@@ -464,7 +464,8 @@ const MAIN_GROUPS: AdminNavGroup[] = [
 
 /**
  * The Global "Pages" group: the block-based content pages the footer links
- * from every site, plus Blogs.
+ * from every site, plus Blogs and the shared Careers page (registered last, so
+ * it lists after FAQ).
  *
  * Blogs is not a content page — it is the read-only aggregate over the Blog
  * model — but it is a footer link like the rest, so it is spliced in at the

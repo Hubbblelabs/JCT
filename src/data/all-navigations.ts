@@ -16,6 +16,16 @@ export type NavItem = {
   children?: NavChild[];
 };
 
+/**
+ * One shared page for all three colleges — hiring runs through a single HR
+ * office. Appended to the end of each college's "More" menu.
+ */
+const CAREERS_LINK: NavChild = {
+  name: "Careers",
+  href: "/careers",
+  desc: "Teaching and non-teaching openings — apply online",
+};
+
 export const mainNavigation: NavItem[] = [
   { name: "Home", href: "/" },
   {
@@ -136,6 +146,7 @@ export const engineeringNavigation: NavItem[] = [
         href: "/institutions/engineering/documents",
         desc: "Reports, disclosures, forms and downloads",
       },
+      CAREERS_LINK,
     ],
   },
 ];
@@ -187,6 +198,11 @@ export const artsNavigation: NavItem[] = [
   {
     name: "Placements",
     href: "/institutions/arts-science#placements",
+  },
+  {
+    name: "More",
+    href: "#",
+    children: [CAREERS_LINK],
   },
 ];
 
@@ -256,6 +272,7 @@ export const polytechnicNavigation: NavItem[] = [
         href: "/institutions/polytechnic/clubs-and-cells",
         desc: "Fine arts and the other student clubs",
       },
+      CAREERS_LINK,
     ],
   },
 ];

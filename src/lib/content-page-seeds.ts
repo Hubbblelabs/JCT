@@ -1,6 +1,7 @@
 /**
  * Bootstrap copy for the footer pages (`/disclaimer`, `/privacy`, `/terms`,
- * `/payment-terms`, `/faq`), written into SiteConfig by `POST /api/admin/site-config/seed`.
+ * `/payment-terms`, `/faq`) and `/careers`, written into SiteConfig by
+ * `POST /api/admin/site-config/seed`.
  *
  * **Nothing renders from this file.** These four pages used to fall back to it
  * at render time whenever their SiteConfig key was missing or empty, which made
@@ -328,6 +329,41 @@ const FAQ: ContentPageSeed = {
 };
 
 /**
+ * Careers — not a footer page (it hangs off each college's "More" menu), but
+ * seeded the same way so a fresh database opens with the HR mail address and
+ * the HR portal link already in place. General wording only: the old site's
+ * list of posts was dated 2015–2016 and is deliberately not carried over.
+ */
+const CAREERS: ContentPageSeed = {
+  hero: {
+    title: "Careers",
+    subtitle: "Teach, research and work with JCT Institutions.",
+  },
+  breadcrumb: [{ label: "Careers", href: "" }],
+  intro: [
+    "JCT Institutions — JCT College of Engineering and Technology, JCT College of Arts and Science and JCT Polytechnic College — welcome applications from committed teachers, researchers and professionals for teaching and non-teaching positions.",
+  ],
+  blocks: [
+    {
+      type: "text",
+      title: "How to Apply",
+      paragraphs: [
+        "Apply online through the JCT HR portal, or email your CV with a recent passport-size photograph and copies of your certificates to our HR team. Please mention the post and the college you are applying for.",
+      ],
+    },
+    {
+      type: "contact",
+      title: "Send Your Resume",
+      text: "Email your CV to our HR team, or apply online through the HR portal.",
+      email: "hr@jct.ac.in",
+      phone: "",
+      linkLabel: "Apply Online",
+      linkHref: "https://erp.jct.ac.in/hr/",
+    },
+  ],
+};
+
+/**
  * Keyed by registry slug, not by config key — `content-pages.ts` owns the
  * slug → `configKey` mapping, and duplicating it here is how the two drift.
  */
@@ -337,4 +373,5 @@ export const CONTENT_PAGE_SEEDS: Record<string, ContentPageSeed> = {
   terms: TERMS,
   "payment-terms": PAYMENT_TERMS,
   faq: FAQ,
+  careers: CAREERS,
 };
