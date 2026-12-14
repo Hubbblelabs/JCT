@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -155,6 +155,53 @@ function withCareerLink(links: NavItem[]): NavItem[] {
   return present ? links : [...links, { name: "Career", href: CAREERS_PATH }];
 }
 
+/** Classes shared by a desktop nav link and its hidden measuring twin. */
+const DESKTOP_LINK_CLASS =
+  "group relative flex items-center justify-center gap-1 px-2 py-2 font-sans text-sm font-medium transition-colors xl:gap-1.5 xl:px-3 xl:text-[14px] 2xl:px-4 2xl:text-[15px]";
+
+/** Breathing room kept between the links and the logo / the right-hand group. */
+const DESKTOP_NAV_GAP = 16;
+
+const MORE_LABEL = "More";
+
+/** A college navbar may already end with its own "More" menu. */
+function isMoreMenu(link: NavItem | undefined): boolean {
+  return (
+    !!link?.children?.length &&
+    link.href === "#" &&
+    link.name.trim().toLowerCase() === MORE_LABEL.toLowerCase()
+  );
+}
+
+/** A top-level link as dropdown entries: itself (if it goes somewhere), then its own menu. */
+function asMenuEntries(link: NavItem): NavChild[] {
+  const self: NavChild[] =
+    link.href && link.href !== "#"
+      ? [{ name: link.name, href: link.href, isFile: link.isFile }]
+      : [];
+  return [...self, ...(link.children ?? [])];
+}
+
+/**
+ * The desktop bar shows the first `fit` links; the rest move into a "More"
+ * dropdown at the end. A trailing "More" menu that already exists stays put
+ * and receives them at its top, so there are never two.
+ */
+function collapseIntoMore(links: NavItem[], fit: number | null): NavItem[] {
+  if (fit === null) return links;
+  const trailing = isMoreMenu(links[links.length - 1])
+    ? links[links.length - 1]
+    : null;
+  const head = trailing ? links.slice(0, -1) : links;
+  const moved = head.slice(fit);
+  if (moved.length === 0) return links;
+  const entries = moved.flatMap(asMenuEntries);
+  const more: NavItem = trailing
+    ? { ...trailing, children: [...entries, ...(trailing.children ?? [])] }
+    : { name: MORE_LABEL, href: "#", children: entries };
+  return [...head.slice(0, fit), more];
+}
+
 export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
   const pathname = usePathname();
   const { institution } = useInstitution();
@@ -299,6 +346,69 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
     return institution === "main" ? withCareerLink(links) : links;
   }, [navbarCfg, institution]);
 
+  // Desktop overflow: how many leading links fit between the logo and the
+  // phone / Student Login group (null = all of them). Measured from a hidden
+  // copy of the full list, so the result never depends on what it collapsed.
+  const barRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [fitCount, setFitCount] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const logo = logoRef.current;
+    const right = rightRef.current;
+    const measure = measureRef.current;
+    if (!bar || !logo || !right || !measure) return;
+
+    const recompute = () => {
+      const barStyle = getComputedStyle(bar);
+      const inner =
+        bar.clientWidth -
+        parseFloat(barStyle.paddingLeft) -
+        parseFloat(barStyle.paddingRight);
+      const rightKids = Array.from(right.children) as HTMLElement[];
+      const rightGap = parseFloat(getComputedStyle(right).columnGap) || 0;
+      const rightWidth =
+        rightKids.reduce((sum, el) => sum + el.offsetWidth, 0) +
+        Math.max(0, rightKids.length - 1) * rightGap;
+      const available =
+        inner - logo.offsetWidth - rightWidth - 2 * DESKTOP_NAV_GAP;
+
+      // One twin per link, then one for the "More" button.
+      const widths = (Array.from(measure.children) as HTMLElement[]).map(
+        (el) => el.offsetWidth,
+      );
+      const moreWidth = widths.pop() ?? 0;
+      if (widths.reduce((a, b) => a + b, 0) <= available) {
+        setFitCount(null);
+        return;
+      }
+      const trailingMore = isMoreMenu(
+        navigationLinks[navigationLinks.length - 1],
+      );
+      const head = trailingMore ? widths.length - 1 : widths.length;
+      let used = trailingMore ? widths[widths.length - 1] : moreWidth;
+      let fit = 0;
+      while (fit < head && used + widths[fit] <= available) {
+        used += widths[fit];
+        fit++;
+      }
+      setFitCount(fit);
+    };
+
+    recompute();
+    const ro = new ResizeObserver(recompute);
+    [bar, logo, right, measure].forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [navigationLinks]);
+
+  const desktopLinks = useMemo(
+    () => collapseIntoMore(navigationLinks, fitCount),
+    [navigationLinks, fitCount],
+  );
+
   const isSamePageHashLink = (href: string) => {
     return href.startsWith("#") || href.includes("#");
   };
@@ -403,10 +513,12 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
         className={`fixed ${bannerVisible ? "top-10" : "top-4"} right-0 left-0 z-50 px-4 transition-all duration-300 md:px-8`}
       >
         <div
-          className={`mx-auto flex w-full max-w-360 items-center justify-between rounded-full border px-4 py-2.5 transition-all duration-300 lg:px-5 xl:px-6 2xl:px-8 ${isSolid ? "border-white/10 bg-[#0a1628]/95 shadow-[0_8px_30px_rgba(0,0,0,0.4)] backdrop-blur-md" : "border-white/0 bg-transparent"}`}
+          ref={barRef}
+          className={`relative mx-auto flex w-full max-w-360 items-center justify-between rounded-full border px-4 py-2.5 transition-all duration-300 lg:px-5 xl:px-6 2xl:px-8 ${isSolid ? "border-white/10 bg-[#0a1628]/95 shadow-[0_8px_30px_rgba(0,0,0,0.4)] backdrop-blur-md" : "border-white/0 bg-transparent"}`}
         >
           <div className="z-50 flex shrink-0 items-center justify-start xl:flex-1">
             <Link
+              ref={logoRef}
               href={logoLink}
               className="flex shrink-0 items-center gap-2 lg:gap-3"
             >
@@ -432,11 +544,34 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
             </Link>
           </div>
 
+          {/* Hidden twins of every link plus a "More" button, measured to
+              decide how many links fit (see fitCount). Zero-size and clipped,
+              so it never adds width to the page. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none invisible absolute top-0 left-0 h-0 w-0 overflow-hidden"
+          >
+            <div ref={measureRef} className="flex w-max whitespace-nowrap">
+              {[
+                ...navigationLinks,
+                { name: MORE_LABEL, href: "#", children: [] },
+              ].map((link, i) => (
+                <span key={`${link.name}-${i}`} className={DESKTOP_LINK_CLASS}>
+                  {link.name}
+                  {link.isFile && <FileText size={13} className="shrink-0" />}
+                  {link.children && (
+                    <ChevronDown size={14} className="ml-1 xl:ml-1.5" />
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+
           <div
             className="hidden items-center justify-center whitespace-nowrap xl:flex"
             ref={dropdownRef}
           >
-            {navigationLinks.map((link, index) => {
+            {desktopLinks.map((link, index) => {
               const basePath = link.href.split("#")[0];
               const isHashLink = link.href.includes("#");
               const isActive =
@@ -454,7 +589,7 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
               // Items past the midpoint sit close to the right edge, so their
               // panel is right-anchored; earlier ones open to the right. Without
               // this the panel spills outside the viewport at narrower widths.
-              const alignRight = index >= navigationLinks.length / 2;
+              const alignRight = index >= desktopLinks.length / 2;
 
               return (
                 <div
@@ -481,7 +616,7 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
                         e.preventDefault();
                         setDesktopExpanded(isExpanded ? null : link.name);
                       }}
-                      className={`group relative flex items-center justify-center gap-1 px-2 py-2 font-sans text-sm font-medium transition-colors xl:gap-1.5 xl:px-3 xl:text-[14px] 2xl:px-4 2xl:text-[15px] ${
+                      className={`${DESKTOP_LINK_CLASS} ${
                         isExpanded
                           ? highlightColor
                           : "text-white/90 hover:text-white"
@@ -504,7 +639,7 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
                       rel={link.isFile ? "noopener noreferrer" : undefined}
                       aria-haspopup={hasDropdown ? "true" : undefined}
                       aria-expanded={hasDropdown ? isExpanded : undefined}
-                      className={`group relative flex items-center justify-center gap-1 px-2 py-2 font-sans text-sm font-medium transition-colors xl:gap-1.5 xl:px-3 xl:text-[14px] 2xl:px-4 2xl:text-[15px] ${
+                      className={`${DESKTOP_LINK_CLASS} ${
                         isActive
                           ? highlightColor
                           : "text-white/90 hover:text-white"
@@ -568,7 +703,7 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
 
                                 return (
                                   <Link
-                                    key={child.name}
+                                    key={`${child.name}|${child.href}`}
                                     href={child.href}
                                     onClick={(e) => {
                                       setDesktopExpanded(null);
@@ -640,7 +775,10 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
             })}
           </div>
 
-          <div className="z-50 hidden shrink-0 items-center justify-end gap-2 whitespace-nowrap xl:flex xl:flex-1 xl:gap-3 2xl:gap-6">
+          <div
+            ref={rightRef}
+            className="z-50 hidden shrink-0 items-center justify-end gap-2 whitespace-nowrap xl:flex xl:flex-1 xl:gap-3 2xl:gap-6"
+          >
             {primaryPhone && (
               // Only the first number fits the bar; the rest open on hover or
               // keyboard focus, so a list of four doesn't crowd the links.
