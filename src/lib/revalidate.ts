@@ -80,6 +80,8 @@ const TARGET_PATHS: Record<RevalidateTarget, string[]> = {
     "/events",
     // Institution-agnostic like /events: every college's posts list here.
     "/blogs",
+    // Its own layout (careersPage), not a registry content page.
+    "/careers",
     ...MAIN_CONTENT_PATHS,
   ],
   engineering: ENGINEERING_PATHS,
@@ -107,6 +109,7 @@ const SITE_CONFIG_KEY_TARGETS: Record<string, RevalidateTarget[]> = {
         ],
     ),
   ),
+  careersPage: ["home"],
   contact: ["all-institutions"],
   social: ["all-institutions"],
   address: ["all-institutions"],

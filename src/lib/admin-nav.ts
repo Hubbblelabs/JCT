@@ -495,6 +495,16 @@ function globalPageItems(): AdminNavItem[] {
 
   const faqIndex = items.findIndex((i) => i.href === "/admin/content/faq");
   items.splice(faqIndex === -1 ? items.length : faqIndex, 0, blogs);
+
+  // Careers has its own layout and editor rather than being a block-based
+  // content page; it is linked from every navbar, not the footer.
+  items.push({
+    label: "Careers",
+    href: "/admin/careers",
+    icon: Briefcase,
+    description:
+      "The shared careers page — its text, the job application link and the HR login link.",
+  });
   return items;
 }
 

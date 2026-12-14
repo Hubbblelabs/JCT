@@ -46,6 +46,7 @@ import { CampusLifePageSchema } from "./campusLifePage";
 import { AccreditationsPageSchema } from "./accreditationsPage";
 import { NaacPageSchema } from "./naacPage";
 import { ContentPageSchema } from "./contentPage";
+import { CareersPageSchema } from "./careersPage";
 import { NavbarSchema } from "./navbar";
 import { SeoPagesSchema } from "./seo";
 import {
@@ -150,7 +151,8 @@ export const SITE_CONFIG_SCHEMAS = {
   termsPage: ContentPageSchema,
   paymentTermsPage: ContentPageSchema,
   faqPage: ContentPageSchema,
-  careersPage: ContentPageSchema,
+  // /careers — its own layout and editor, no longer a block-based page.
+  careersPage: CareersPageSchema,
   // Per-page meta title/description, keyed by public route path.
   mainSeo: SeoPagesSchema,
   engineeringSeo: SeoPagesSchema,

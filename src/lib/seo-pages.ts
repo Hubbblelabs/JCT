@@ -33,6 +33,7 @@ export const MAIN_SEO_PAGES: SeoPageDefault[] = [
   { path: "/events", label: "News & Events" },
   { path: "/blogs", label: "Blogs" },
   { path: "/accreditations", label: "Accreditations" },
+  { path: "/careers", label: "Careers" },
   ...contentPageSeoRows("main"),
 ];
 

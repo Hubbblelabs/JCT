@@ -63,7 +63,7 @@ const PLACEMENT_HIGHLIGHTS_KEYS = [
 
 /**
  * The footer pages (`/disclaimer`, `/privacy`, `/terms`, `/payment-terms`,
- * `/faq`), plus `/careers`.
+ * `/faq`).
  *
  * Published on insert because a statutory page must not be live-but-blank, and
  * `insertOnly` because re-running the seed must never revert edited legal copy.

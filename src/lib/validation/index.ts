@@ -402,3 +402,6 @@ export {
   MAX_BACKUP_KEEP,
 } from "./backupSchedule";
 export type { BackupScheduleInput } from "./backupSchedule";
+
+export { CareersPageSchema, CAREERS_PAGE_LIMITS } from "./careersPage";
+export type { CareersPageValue } from "./careersPage";

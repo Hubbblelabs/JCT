@@ -21,7 +21,6 @@ import {
   Award,
   BadgeCheck,
   BookOpen,
-  Briefcase,
   BookUser,
   Camera,
   CreditCard,
@@ -379,24 +378,6 @@ export const CONTENT_PAGES: ContentPageDef[] = [
     seoDescription:
       "Answers to the questions asked most often about JCT Institutions — courses offered, AICTE approval and affiliation, admission process, scholarships, placements and location.",
     icon: HelpCircle,
-  },
-  {
-    // Not a footer page: it is linked from the "More" menu of every college's
-    // navbar (those menus live in SiteConfig, so the link is added in the CMS).
-    // One shared page rather than one per college because hiring goes through
-    // one HR office, one mailbox and one HR portal for all three.
-    slug: "careers",
-    configKey: "careersPage",
-    institution: "main",
-    path: "/careers",
-    label: "Careers",
-    description:
-      "Teaching and non-teaching openings, the HR mail address and the online application link.",
-    seoLabel: "Careers",
-    seoTitle: `Careers | ${MAIN_SUFFIX}`,
-    seoDescription:
-      "Careers at JCT Institutions, Coimbatore — apply online or send your CV for teaching and non-teaching positions at the Engineering, Arts & Science and Polytechnic colleges.",
-    icon: Briefcase,
   },
 ];
 
