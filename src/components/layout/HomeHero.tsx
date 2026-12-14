@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BriefcaseBusiness, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { Accreditations } from "@/components/layout/Accreditations";
 import { getImageUrl } from "@/lib/utils";
 import { useSiteConfig } from "@/lib/use-site-config";
@@ -388,19 +388,6 @@ export function HomeHero() {
                 </Link>
               );
             })}
-            {/* Fixed, not CMS-driven: the home hero editor has no CTA fields.
-                Skipped if a stored CTA already points at the Careers page. */}
-            {!ctas.some(
-              (cta) => cta.href.replace(/\/+$/, "") === "/careers",
-            ) && (
-              <Link
-                href="/careers"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-transparent px-7 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition-transform hover:scale-105 hover:bg-white/10 active:scale-95 sm:text-base"
-              >
-                <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />
-                Apply Job Now
-              </Link>
-            )}
           </motion.div>
         </div>
 

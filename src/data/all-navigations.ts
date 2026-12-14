@@ -59,6 +59,7 @@ export const mainNavigation: NavItem[] = [
   { name: "Admissions", href: "/#admissions" },
   { name: "Placements", href: "/#placements" },
   { name: "Life @ JCT", href: "/#campus-life" },
+  { name: "Career", href: "/careers" },
 ];
 
 export const engineeringNavigation: NavItem[] = [

@@ -136,6 +136,25 @@ function applyNavbarConfig(
   return result;
 }
 
+const CAREERS_PATH = "/careers";
+
+/**
+ * The main navbar always ends with a "Career" link to the shared Careers page.
+ * The fallback navigation already carries it, but a stored `mainNavbar` saved
+ * before it existed does not — so it is appended here unless some entry (top
+ * level or dropdown) already points at /careers, which keeps an admin-added
+ * link from showing twice.
+ */
+function withCareerLink(links: NavItem[]): NavItem[] {
+  const isCareers = (href: string) =>
+    href.split(/[?#]/)[0].replace(/\/+$/, "") === CAREERS_PATH;
+  const present = links.some(
+    (l) =>
+      isCareers(l.href) || (l.children ?? []).some((c) => isCareers(c.href)),
+  );
+  return present ? links : [...links, { name: "Career", href: CAREERS_PATH }];
+}
+
 export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
   const pathname = usePathname();
   const { institution } = useInstitution();
@@ -275,10 +294,10 @@ export function Navbar({ forceSolidOnTop = false }: NavbarProps) {
     bannerColors = "bg-polytechnic-muted text-polytechnic-dark";
   }
 
-  const navigationLinks = useMemo<NavItem[]>(
-    () => applyNavbarConfig(navbarCfg, staticNavFor(institution)),
-    [navbarCfg, institution],
-  );
+  const navigationLinks = useMemo<NavItem[]>(() => {
+    const links = applyNavbarConfig(navbarCfg, staticNavFor(institution));
+    return institution === "main" ? withCareerLink(links) : links;
+  }, [navbarCfg, institution]);
 
   const isSamePageHashLink = (href: string) => {
     return href.startsWith("#") || href.includes("#");
