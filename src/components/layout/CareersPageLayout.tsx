@@ -113,6 +113,8 @@ export function CareersPageLayout({
               >
                 <a
                   href={data.applyHref || undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={stopNav}
                   className="bg-gold text-navy hover:bg-gold-light focus-visible:outline-gold inline-flex w-full items-center justify-center gap-2 rounded-lg px-7 py-3 text-base font-bold shadow-lg shadow-black/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
                 >
@@ -132,6 +134,8 @@ export function CareersPageLayout({
                 <p className="text-sm text-white/60">{data.hrNote}</p>
                 <a
                   href={data.hrHref || undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={stopNav}
                   className="border-gold/40 text-gold focus-visible:outline-gold inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-bold transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
